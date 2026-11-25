@@ -2,7 +2,7 @@
 
 - **Claude Code (Copilot ACP)** as a provider in the model picker. Threads run Claude Code through the ACP adapter on your GitHub Copilot subscription instead of an Anthropic login. Forks and side chats work.
 - Every Copilot chat model in the model picker: Claude, plus GPT, Gemini, Grok and others through copilot-api's Messages translation.
-- A settings page for GitHub sign-in with a device code, copilot-api start and stop (plus an expandable advanced `config.json` editor), the Claude Code agent's options (Bash sandbox, adapter, extra environment variables), and the Copilot models behind Claude Code's opus, sonnet and haiku aliases.
+- A settings page for GitHub sign-in with a device code, copilot-api start and stop (plus an expandable advanced `config.json` editor), and the Copilot models behind Claude Code's opus, sonnet and haiku aliases.
 - A **Copilot usage** page with copilot-api's token and cost dashboard. It also works from bb on a phone.
 - The Copilot credits each thread has used, under the prompt next to the context-window control, with a breakdown by model. bb has no plugin slot there yet: if a bb update changes that row, the credits move to the composer's action row.
 - Your Copilot premium-request quota in the Provider usage panel.

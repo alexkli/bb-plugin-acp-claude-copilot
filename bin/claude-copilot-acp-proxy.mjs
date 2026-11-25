@@ -34,7 +34,6 @@
 // agent entry's permissionCli); the proxy takes that argument off the
 // adapter's command line, and in Accept Edits adds Claude Code's Bash sandbox
 // to every session start, with the settings bb's Claude Code provider uses.
-// CLAUDE_COPILOT_SANDBOX=0 turns this off.
 // Every session start also gets the Claude Code options in SESSION_OPTIONS
 // (acp-session.mjs): prompt suggestions off, since bb never shows them and
 // each one costs a full-context model request per turn.
@@ -117,7 +116,7 @@ const ensureForPrompt = () =>
   ensure({ dataDir: DATA_DIR, pluginDir: PLUGIN_DIR }).catch((error) => ({ running: false, signedIn: null, error: String(error) }));
 
 const { permissionMode, rest: command } = takePermissionMode(process.argv.slice(2));
-const SANDBOX = sandboxFor({ permissionMode, enabled: process.env.CLAUDE_COPILOT_SANDBOX !== "0" });
+const SANDBOX = sandboxFor({ permissionMode, enabled: true });
 const [cmd, ...args] = command;
 const child = spawn(cmd, args, { stdio: ["pipe", "pipe", "inherit"], env: childEnv });
 

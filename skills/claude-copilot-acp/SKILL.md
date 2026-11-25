@@ -1,6 +1,6 @@
 ---
 name: claude-copilot-acp
-description: "Configure or troubleshoot the Claude Code (Copilot ACP) provider (acp-claude-copilot): GitHub Copilot sign-in, the plugin's copilot-api, Copilot models in the picker, extra agent variables, permission modes and the Bash sandbox, plan approval, /compact and forks, the handover from the old ACP custom agent, session credits and the premium-request usage entry."
+description: "Configure or troubleshoot the Claude Code (Copilot ACP) provider (acp-claude-copilot): GitHub Copilot sign-in, the plugin's copilot-api, Copilot models in the picker, permission modes and the Bash sandbox, plan approval, /compact and forks, the handover from the old ACP custom agent, session credits and the premium-request usage entry."
 ---
 
 # Claude Code (Copilot ACP)
@@ -27,12 +27,9 @@ a thread's agent next starts.
 
 | Setting | Env for the agent |
 | --- | --- |
-| (no field) Default model `claude-opus-5-5`; an `ANTHROPIC_MODEL` in Extra environment variables wins | `ANTHROPIC_MODEL` |
+| (no field) Default model `claude-opus-5-5` | `ANTHROPIC_MODEL` |
 | Opus / Sonnet / Haiku model: the Copilot models behind Claude Code's aliases | `ANTHROPIC_DEFAULT_OPUS_MODEL`, `..._SONNET_MODEL`, `..._HAIKU_MODEL` |
 | All Copilot models in the picker, default on | `CLAUDE_COPILOT_ALL_MODELS=0` when off |
-| Bash sandbox in Accept Edits, default on | `CLAUDE_COPILOT_SANDBOX=0` when off |
-| ACP adapter command. Default: the adapter bundled with the plugin | `CLAUDE_AGENT_ACP` |
-| Extra environment variables: `NAME=value` pairs separated by spaces; the settings above win, except the default model | as given |
 | (the plugin's data folder) | `CLAUDE_COPILOT_DATA_DIR` |
 
 Never print copilot-api's keys (`proxy.json`, `config.json` auth) or the GitHub
@@ -70,8 +67,8 @@ Claude Code's own permission mode (Auto, Default, Plan, ...) is the separate
 
 In plan mode the proxy holds Claude's "Ready to code?" request, opens the plan
 from the thread's storage folder (`plans/`), and asks the user in bb, even in
-Full Access. `CLAUDE_COPILOT_ASK_PLAN_APPROVAL=0` in Extra environment variables turns this
-off. `/compact` and `bb thread compact <thread-id>` run Claude Code's
+Full Access. `CLAUDE_COPILOT_ASK_PLAN_APPROVAL=0` in the launcher's environment turns
+this off. `/compact` and `bb thread compact <thread-id>` run Claude Code's
 compaction.
 
 ## Usage and troubleshooting

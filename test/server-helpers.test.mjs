@@ -20,22 +20,18 @@ test("copilot-api activity: newest of its pid file and usage database, 0 without
   assert.equal(copilotApiActivityAt(dir), 3_000_000);
 });
 
-test("agent env: an ANTHROPIC_MODEL in the extra variables wins over the (hidden) default model, the other settings win over extra variables", async () => {
+test("agent env: the model settings and the data folder", async () => {
   const { agentEnvFor } = await import("../server.ts");
-  const base = {
-    defaultModel: "claude-opus-5-5",
-    opusModel: "claude-opus-5-5",
-    sonnetModel: "claude-sonnet-5-5",
-    haikuModel: "claude-haiku-5-5",
-    allModels: true,
-    adapterCommand: "",
-    idleStopMinutes: 30,
-    sandbox: true,
-    extraEnv: "ANTHROPIC_MODEL=gpt-5 ANTHROPIC_DEFAULT_OPUS_MODEL=x CLAUDE_COPILOT_DATA_DIR=/x",
-  };
-  const env = agentEnvFor(base, "/data");
-  assert.equal(env.ANTHROPIC_MODEL, "gpt-5");
-  assert.equal(env.ANTHROPIC_DEFAULT_OPUS_MODEL, "claude-opus-5-5");
-  assert.equal(env.CLAUDE_COPILOT_DATA_DIR, "/data");
-  assert.equal(agentEnvFor({ ...base, extraEnv: "" }, "/data").ANTHROPIC_MODEL, "claude-opus-5-5");
+  const env = agentEnvFor(
+    { defaultModel: "claude-opus-5-5", opusModel: "o", sonnetModel: "s", haikuModel: "h", allModels: true, idleStopMinutes: 30 },
+    "/data",
+  );
+  assert.deepEqual(env, {
+    CLAUDE_COPILOT_DATA_DIR: "/data",
+    ANTHROPIC_MODEL: "claude-opus-5-5",
+    ANTHROPIC_DEFAULT_OPUS_MODEL: "o",
+    ANTHROPIC_DEFAULT_SONNET_MODEL: "s",
+    ANTHROPIC_DEFAULT_HAIKU_MODEL: "h",
+    CLAUDE_COPILOT_ALL_MODELS: undefined,
+  });
 });

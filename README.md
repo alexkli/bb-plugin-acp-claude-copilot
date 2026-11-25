@@ -45,10 +45,9 @@ Gemini models next to the Claude models:
 
 ![New thread with the Claude Code (Copilot ACP) provider selected and its model list open, showing Claude, Gemini and GPT models](docs/overview.png)
 
-Settings: GitHub sign-in and copilot-api state first, then the agent's Bash
-sandbox, adapter and extra environment variables, then the model mapping.
+Settings: GitHub sign-in and copilot-api state first, then the model mapping.
 
-![Claude Copilot ACP provider settings with GitHub account, copilot-api status, model dropdowns, idle stop, Bash sandbox in Accept Edits, ACP adapter command and extra environment variables](docs/settings.png)
+![Claude Copilot ACP provider settings with GitHub account, copilot-api status and model dropdowns](docs/settings.png)
 
 The **Copilot usage** page: copilot-api's token usage dashboard inside bb.
 
@@ -58,12 +57,11 @@ The **Copilot usage** page: copilot-api's token usage dashboard inside bb.
 
 - **Settings → Claude Copilot ACP provider**: owned by the plugin (not bb's
   declarative form) so it can be ordered and use live data, grouped into
-  three boxes like bb's own Claude Code provider screen: **GitHub Copilot**
+  two boxes like bb's own Claude Code provider screen: **GitHub Copilot**
   (device-code sign-in, account and copilot-api start / stop / restart, plus
   a collapsed-by-default `copilot-api config.json` editor; saving reloads it,
-  and the plugin-managed gateway keys are hidden and preserved); **Claude
-  Code** (Bash sandbox in Accept Edits, ACP adapter command, extra environment
-  variables); and **Models** (Opus / Sonnet / Haiku alias dropdowns from
+  and the plugin-managed gateway keys are hidden and preserved) and
+  **Models** (Opus / Sonnet / Haiku alias dropdowns from
   Copilot's live model list, all Copilot models in the picker). The settings
   are kept in the plugin's storage and written to the agent's settings file.
 - **Copilot usage** page and sidebar-footer button: copilot-api's usage
@@ -122,9 +120,7 @@ The **Copilot usage** page: copilot-api's token usage dashboard inside bb.
 
 3. The ACP adapter ships with the plugin as a dependency, pinned to an exact
    version (`@agentclientprotocol/claude-agent-acp`, installed by
-   `npm install`), so there is nothing to install. To use a different one,
-   point **ACP adapter command** at it, e.g.
-   `node /path/to/node_modules/@agentclientprotocol/claude-agent-acp/dist/index.js`.
+   `npm install`), so there is nothing to install.
 
 4. Pick **Claude Code (Copilot ACP)** in a new thread.
 
@@ -180,8 +176,7 @@ Turn **All Copilot models in the picker** off to get only Claude Code's own
 picker (Default, Opus, Sonnet, Haiku). If you set `CLAUDE_MODEL_CONFIG` in the
 agent's `env` yourself, the proxy leaves it alone.
 
-The model of the "Default" row is `claude-opus-5-5` (`ANTHROPIC_MODEL`); set
-`ANTHROPIC_MODEL` in **Extra environment variables** to change it.
+The model of the "Default" row is `claude-opus-5-5` (`ANTHROPIC_MODEL`).
 **Opus / Sonnet / Haiku model** set the Copilot models behind Claude Code's
 aliases (`ANTHROPIC_DEFAULT_*_MODEL`). Claude Code also uses those for
 subagents and background tasks.
@@ -191,24 +186,20 @@ subagents and background tasks.
 The plugin writes its settings (from its settings page) as environment
 variables to a file only your user can read
 (`~/.bb/plugins/acp-claude-copilot/host-data/agent.env`), which the launcher
-reads on every start. A change applies when a thread's agent next starts. To
-pass other variables to the agent, add them to **Extra environment
-variables** as `NAME=value` pairs separated by spaces, e.g.
-`CLAUDE_COPILOT_ASK_PLAN_APPROVAL=0`; the settings in the table win over them,
-except the default model.
+reads on every start. A change applies when a thread's agent next starts.
 
 | Setting | Variable | Default |
 | --- | --- | --- |
-| (default model; extra variables win) | `ANTHROPIC_MODEL` | `claude-opus-5-5` |
+| (default model, no field) | `ANTHROPIC_MODEL` | `claude-opus-5-5` |
 | Opus model | `ANTHROPIC_DEFAULT_OPUS_MODEL` | `claude-opus-5-5` |
 | Sonnet model | `ANTHROPIC_DEFAULT_SONNET_MODEL` | `claude-sonnet-5-5` |
 | Haiku model | `ANTHROPIC_DEFAULT_HAIKU_MODEL` | `claude-haiku-5-5` |
 | All Copilot models in the picker | `CLAUDE_COPILOT_ALL_MODELS` (`0` when off) | on |
-| Bash sandbox in Accept Edits | `CLAUDE_COPILOT_SANDBOX` (`0` turns it off) | on (unset) |
-| ACP adapter command | `CLAUDE_AGENT_ACP` | the plugin's bundled adapter, else `claude-agent-acp` on PATH |
 | (data folder) | `CLAUDE_COPILOT_DATA_DIR` | the plugin's `host-data` folder |
 
-Launcher-only variables: `CLAUDE_CODE_EXECUTABLE` (default `claude` on PATH),
+Launcher-only variables: `CLAUDE_AGENT_ACP` (the adapter command, for tests
+and development; default: the bundled adapter, else `claude-agent-acp` on
+PATH), `CLAUDE_CODE_EXECUTABLE` (default `claude` on PATH),
 `CLAUDE_COPILOT_ACP_HIDE_OPTIONS` (default `agent`, comma-separated ACP config
 options to hide) and `CLAUDE_COPILOT_ASK_PLAN_APPROVAL` (see below). The
 launcher also sets what the Claude Copilot provider plugin sets for Claude
@@ -239,8 +230,8 @@ Access** there is no sandbox, as in bb's Claude Code provider. The sandbox
 applies only to Bash commands; Claude Code's own requests to copilot-api aren't
 affected.
 
-Turn the sandbox off with **Bash sandbox in Accept Edits** in the settings. A
-change applies when a thread's agent next starts. The proxy adds the sandbox
+The sandbox is always on in Accept Edits, as in bb's Claude Code provider,
+where it is on by default. The proxy adds the sandbox
 to `_meta.claudeCode.options` of every session start; a sandbox the client
 sets itself wins. Claude Code's own permission mode (Auto, Default, ...) is a
 separate session option of the adapter and isn't changed.
@@ -273,9 +264,9 @@ and instead:
 Your answer goes back to Claude as the permission decision. To change the
 plan, pick "No, keep planning": Claude stays in plan mode and the turn ends,
 so send your feedback as a message and Claude revises the plan. Dismissing
-the question also keeps Claude in plan mode. Add
-`CLAUDE_COPILOT_ASK_PLAN_APPROVAL=0` to **Extra environment variables** to
-leave the request to bb instead.
+the question also keeps Claude in plan mode. With
+`CLAUDE_COPILOT_ASK_PLAN_APPROVAL=0` in the launcher's environment, the
+request is left to bb instead.
 
 ## Usage
 
@@ -324,8 +315,8 @@ The first load of 0.2 hands the provider over: it removes the
 (other custom agents and the setting's formatting are left alone), waits until
 that plugin drops the provider, and registers it. The provider id stays
 `acp-claude-copilot`, so existing threads continue with their Claude Code
-sessions. Variables you had added to the entry's `env` move to **Extra
-environment variables**. There is nothing to do before updating, and the
+sessions. Variables you had added to the entry's `env` are not carried
+over. There is nothing to do before updating, and the
 `unregister` command of 0.1 is gone.
 
 Going back to 0.1.x: remove 0.2 first, then install the older version, which

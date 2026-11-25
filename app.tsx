@@ -9,8 +9,8 @@
 // - the plan card for the proxy's ::claude-copilot-plan directive;
 // - settings section, in bordered cards like bb's own Claude Code provider
 //   screen: GitHub sign-in and copilot-api status (with the copilot-api
-//   config.json editor folded in), the Claude Code agent options, then the
-//   model mapping (from Copilot's live model list);
+//   config.json editor folded in), then the model mapping (from Copilot's
+//   live model list);
 // - usage dashboard page (one tab per local copilot-api instance) + footer button;
 // - session credits under the prompt of Copilot ACP threads, next to bb's context-window control (session-credits.tsx).
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
@@ -22,7 +22,6 @@ import {
   type PluginMessageDirectiveProps,
 } from "@get-bb/plugin-sdk/app";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import type { AcpSettings, AppStatus, appContract, CopilotModel, Instance, SettingsView } from "./contract";
 import { CLAUDE_MARK, COPILOT_PATHS } from "./icon-paths";
 import { MESSAGE_FETCH, MESSAGE_RESPONSE, parseVirtualPath, virtualEndpoint } from "./dashboard";
@@ -260,38 +259,6 @@ function ModelSelect({
   );
 }
 
-/** Text or number input that saves on blur / Enter. */
-function CommitInput({
-  value,
-  type,
-  disabled,
-  onCommit,
-}: {
-  value: string;
-  type: "text" | "number";
-  disabled: boolean;
-  onCommit: (value: string) => void;
-}) {
-  const [draft, setDraft] = useState(value);
-  useEffect(() => setDraft(value), [value]);
-  const commit = () => {
-    if (draft !== value) onCommit(draft);
-  };
-  return (
-    <Input
-      className="max-w-md"
-      type={type}
-      value={draft}
-      disabled={disabled}
-      onChange={(e) => setDraft(e.target.value)}
-      onBlur={commit}
-      onKeyDown={(e) => {
-        if (e.key === "Enter") commit();
-      }}
-    />
-  );
-}
-
 function SettingsSection() {
   const rpc = useRpc<typeof appContract>();
   const navigate = useBbNavigate();
@@ -484,40 +451,6 @@ function SettingsSection() {
           </div>
         </details>
       </Section>
-
-      {settings ? (
-        <Section title="Claude Code" description="Options for the Claude Code agent of this provider. Changes apply when a thread's agent next starts.">
-          <ToggleRow
-            label="Bash sandbox in Accept Edits"
-            description="Run Claude Code's Bash commands in its OS sandbox when a thread uses Accept Edits, as bb's Claude Code provider does: writes stay inside the workspace, and Claude asks before running a command outside the sandbox. Full Access never uses the sandbox."
-            checked={settings.sandbox}
-            disabled={settingsDisabled}
-            onChange={(checked) => saveSettings({ sandbox: checked })}
-          />
-          <Field
-            label="ACP adapter command"
-            description="Optional command that runs @agentclientprotocol/claude-agent-acp, e.g. a pinned install. Default: the adapter bundled with the plugin."
-          >
-            <CommitInput
-              type="text"
-              value={settings.adapterCommand}
-              disabled={settingsDisabled}
-              onCommit={(v) => saveSettings({ adapterCommand: v.trim() })}
-            />
-          </Field>
-          <Field
-            label="Extra environment variables"
-            description="Optional NAME=value pairs, separated by spaces, for the agent, e.g. CLAUDE_COPILOT_ASK_PLAN_APPROVAL=0. The settings on this page win over these."
-          >
-            <CommitInput
-              type="text"
-              value={settings.extraEnv}
-              disabled={settingsDisabled}
-              onCommit={(v) => saveSettings({ extraEnv: v.trim() })}
-            />
-          </Field>
-        </Section>
-      ) : null}
 
       <Section
         title="Models"

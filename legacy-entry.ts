@@ -13,9 +13,6 @@ export const AGENT_ID = "claude-copilot";
 type JsonObject = Record<string, unknown>;
 export type CustomAgent = JsonObject & { id?: unknown; command?: unknown; env?: unknown };
 
-const isObject = (value: unknown): value is JsonObject =>
-  value !== null && typeof value === "object" && !Array.isArray(value);
-
 export function parseCustomAgents(value: unknown): CustomAgent[] {
   if (value === undefined || value === null || value === "") return [];
   if (typeof value !== "string") throw new Error(`${ACP_PLUGIN_ID} customAgents must be a string`);
@@ -23,28 +20,6 @@ export function parseCustomAgents(value: unknown): CustomAgent[] {
   const parsed: unknown = JSON.parse(value);
   if (!Array.isArray(parsed)) throw new Error(`${ACP_PLUGIN_ID} customAgents must be a JSON array; refusing to overwrite it`);
   return parsed as CustomAgent[];
-}
-
-/** Env variables earlier versions set from the plugin settings; any others in the entry were the user's. */
-export const MANAGED_ENV = [
-  "CLAUDE_COPILOT_DATA_DIR",
-  "ANTHROPIC_MODEL",
-  "ANTHROPIC_DEFAULT_OPUS_MODEL",
-  "ANTHROPIC_DEFAULT_SONNET_MODEL",
-  "ANTHROPIC_DEFAULT_HAIKU_MODEL",
-  "CLAUDE_COPILOT_ALL_MODELS",
-  "CLAUDE_AGENT_ACP",
-  "CLAUDE_COPILOT_SANDBOX",
-] as const;
-
-/** The user's own variables in an old entry's env, to carry over to the Extra environment variables setting. */
-export function userEnv(entry: CustomAgent | undefined): Record<string, string> {
-  const env: Record<string, string> = {};
-  if (!isObject(entry?.env)) return env;
-  for (const [name, value] of Object.entries(entry.env)) {
-    if (!(MANAGED_ENV as readonly string[]).includes(name) && typeof value === "string") env[name] = value;
-  }
-  return env;
 }
 
 /** The launcher's file name; 0.1.x set the entry's command to its absolute path. */

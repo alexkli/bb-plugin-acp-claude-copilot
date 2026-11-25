@@ -82,8 +82,8 @@ test("proxy: Accept Edits runs Bash in the sandbox on every session start; bb's 
   assert.deepEqual(sent(received, "session/set_mode"), SET_MODE, "other requests pass unchanged");
 });
 
-test("proxy: Full Access, an unknown mode and the opt-out get no sandbox", async () => {
-  for (const [args, env] of [[["--bb-permission-mode=full"], {}], [[], {}], [["--bb-permission-mode=accept-edits"], { CLAUDE_COPILOT_SANDBOX: "0" }]]) {
+test("proxy: Full Access and an unknown mode get no sandbox", async () => {
+  for (const [args, env] of [[["--bb-permission-mode=full"], {}], [[], {}]]) {
     const received = await runProxy(args, env);
     assert.deepEqual(received[0].params.argv, [], JSON.stringify(args));
     assert.deepEqual(sent(received, "session/new"), WITHOUT_SUGGESTIONS(SESSION_NEW), JSON.stringify({ args, env }));
@@ -111,7 +111,7 @@ test("launcher: runs the bundled adapter in Copilot mode, with bb's permission m
   assert.match(launcherLog(dir), /data=none model=default adapter=node\n$/);
 });
 
-test("launcher: the ACP adapter command setting wins over the bundled adapter", async () => {
+test("launcher: CLAUDE_AGENT_ACP (tests and development) wins over the bundled adapter", async () => {
   const { dir, launcher } = pluginCopy();
   const other = join(dir, "other-adapter.mjs");
   writeFakeAdapter(other);
@@ -124,8 +124,8 @@ test("launcher: the ACP adapter command setting wins over the bundled adapter", 
 test("launcher: reads the plugin's settings from CLAUDE_COPILOT_ENV_FILE, which wins over its own environment", async () => {
   const { dir, launcher } = pluginCopy();
   const envFile = join(dir, "agent.env");
-  writeFileSync(envFile, "export ANTHROPIC_MODEL='gpt-5'\nexport CLAUDE_COPILOT_SANDBOX='0'\n");
+  writeFileSync(envFile, "export ANTHROPIC_MODEL='gpt-5'\n");
   const received = await launch(launcher, dir, ["--bb-permission-mode=accept-edits"], { CLAUDE_COPILOT_ENV_FILE: envFile, ANTHROPIC_MODEL: "other" });
-  assert.equal(sandboxOf(received), undefined, "the sandbox setting from the file applies");
+  assert.equal(sandboxOf(received).enabled, true, "Accept Edits always gets the sandbox");
   assert.match(launcherLog(dir), /model=gpt-5 adapter=node\n$/);
 });

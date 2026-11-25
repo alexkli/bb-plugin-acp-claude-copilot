@@ -88,19 +88,6 @@ export function envFileContent(env: Readonly<Record<string, string | undefined>>
   return `${lines.join("\n")}\n`;
 }
 
-/** `NAME=value` pairs separated by whitespace or newlines (the Extra environment variables setting). */
-export function parseExtraEnv(text: string | undefined): Record<string, string> {
-  const env: Record<string, string> = {};
-  for (const pair of (text ?? "").split(/\s+/)) {
-    if (pair === "") continue;
-    const eq = pair.indexOf("=");
-    const name = eq > 0 ? pair.slice(0, eq) : "";
-    if (!ENV_NAME.test(name)) throw new Error(`"${pair}" is not NAME=value`);
-    env[name] = pair.slice(eq + 1);
-  }
-  return env;
-}
-
 /** Whether an error from bb.providers.register means another plugin still holds the id. */
 export function isTakenError(error: unknown): boolean {
   return /already registered/i.test(error instanceof Error ? error.message : String(error));

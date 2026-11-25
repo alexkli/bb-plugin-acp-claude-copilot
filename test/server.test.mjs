@@ -58,7 +58,7 @@ async function load({ customAgents = JSON.stringify([OTHER]), acpDown = false, p
   await plugin(bb);
   const agents = () => (stored === "" ? [] : JSON.parse(stored));
   const env = () => readFileSync(join(dataDir, "agent.env"), "utf8");
-  return { harness, dataDir, agents, env, raw: () => stored };
+  return { bb, harness, dataDir, agents, env, raw: () => stored };
 }
 
 const cli = async (harness, ...argv) => {
@@ -87,15 +87,13 @@ test("the provider service registers acp-claude-copilot with forks and writes th
   assert.deepEqual(agents(), [OTHER], "no customAgents entry");
 });
 
-test("handover: the old entry is removed, other agents stay, and the user's own variables move to Extra environment variables", async () => {
+test("handover: the old entry is removed, other agents stay, and none of its variables are carried over", async () => {
   const { harness, agents, env, raw } = await load({ customAgents: JSON.stringify([OTHER, OLD_ENTRY]) });
   await harness.runService("provider").done;
   assert.deepEqual(agents(), [OTHER]);
   assert.equal(raw(), JSON.stringify([OTHER]), "the setting keeps its formatting");
-  assert.match(env(), /^export CLAUDE_COPILOT_ASK_PLAN_APPROVAL='0'$/m);
+  assert.doesNotMatch(env(), /CLAUDE_COPILOT_ASK_PLAN_APPROVAL/);
   assert.doesNotMatch(env(), /old\/host-data/, "managed variables come from the settings, not the old entry");
-  const view = await harness.callRpc("getSettings", null);
-  assert.equal(view.settings.extraEnv, "CLAUDE_COPILOT_ASK_PLAN_APPROVAL=0");
 });
 
 test("a claude-copilot agent this plugin didn't add is left alone", async () => {
@@ -106,16 +104,18 @@ test("a claude-copilot agent this plugin didn't add is left alone", async () => 
   assert.equal(raw(), text);
 });
 
-test("settings: the sandbox opt-out and extra variables reach the agent's settings; bad extra variables are refused", async () => {
-  const { harness, env } = await load();
+test("settings: a change reaches the agent's settings; settings earlier versions had are ignored", async () => {
+  const { bb, harness, env } = await load();
   await harness.runService("provider").done;
-  const view = await harness.callRpc("setSettings", { sandbox: false, extraEnv: "FOO=1 CLAUDE_COPILOT_DATA_DIR=/x" });
-  assert.equal(view.settings.sandbox, false);
+  const view = await harness.callRpc("setSettings", { allModels: false, haikuModel: "gpt-5-mini" });
+  assert.equal(view.settings.allModels, false);
   await cli(harness, "repair"); // waits for the setup the change started
-  assert.match(env(), /^export CLAUDE_COPILOT_SANDBOX='0'$/m);
-  assert.match(env(), /^export FOO='1'$/m);
-  assert.doesNotMatch(env(), /CLAUDE_COPILOT_DATA_DIR='\/x'/, "the settings win over extra variables");
-  await assert.rejects(harness.callRpc("setSettings", { extraEnv: "not a pair" }), /NAME=value/);
+  assert.match(env(), /^export CLAUDE_COPILOT_ALL_MODELS='0'$/m);
+  assert.match(env(), /^export ANTHROPIC_DEFAULT_HAIKU_MODEL='gpt-5-mini'$/m);
+  await bb.storage.kv.set("settings", { ...view.settings, sandbox: false, extraEnv: "FOO=1", adapterCommand: "/opt/acp" });
+  await cli(harness, "repair");
+  assert.doesNotMatch(env(), /FOO|CLAUDE_COPILOT_SANDBOX|CLAUDE_AGENT_ACP/);
+  assert.deepEqual(Object.keys((await harness.callRpc("getSettings", null)).settings).sort(), ["allModels", "defaultModel", "haikuModel", "idleStopMinutes", "opusModel", "sonnetModel"]);
 });
 
 test("status: fails before registration and with a leftover entry, passes once set up and signed in; repair sets up", async () => {
@@ -134,7 +134,6 @@ test("status: fails before registration and with a leftover entry, passes once s
   assert.match(after.stdout, /bb provider acp-claude-copilot: registered by this plugin, side chats on\n/);
   assert.doesNotMatch(after.stdout, /LEFTOVER/);
   assert.match(after.stdout, /Agent settings file: .*agent\.env\n/);
-  assert.match(after.stdout, /Bash sandbox in Accept Edits: on\n/);
   assert.match(after.stdout, /copilot-api: stopped \(starts with the next message\)\nGitHub: signed in\n/);
   assert.deepEqual(await cli(harness, "repair"), { exitCode: 0, stdout: "acp-claude-copilot: already up to date\n", stderr: "" });
 });

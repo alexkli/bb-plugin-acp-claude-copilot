@@ -18,13 +18,14 @@
 #   ANTHROPIC_MODEL, ANTHROPIC_DEFAULT_OPUS_MODEL, ANTHROPIC_DEFAULT_SONNET_MODEL,
 #   ANTHROPIC_DEFAULT_HAIKU_MODEL
 #                             Copilot models for Default and Claude Code's aliases.
-#   CLAUDE_AGENT_ACP          Command of the ACP adapter (default: the adapter
-#                             bundled with the plugin, else claude-agent-acp on
-#                             PATH; nothing is downloaded).
+#   CLAUDE_AGENT_ACP          Command of the ACP adapter, for tests and
+#                             development; the plugin never sets it (default:
+#                             the adapter bundled with the plugin, else
+#                             claude-agent-acp on PATH; nothing is downloaded).
 #   CLAUDE_CODE_EXECUTABLE    Claude Code binary the adapter runs (default: claude
 #                             on PATH, else the adapter's bundled one).
 #   CLAUDE_COPILOT_ALL_MODELS, CLAUDE_COPILOT_ACP_HIDE_OPTIONS,
-#   CLAUDE_COPILOT_ASK_PLAN_APPROVAL, CLAUDE_COPILOT_SANDBOX: see the proxy.
+#   CLAUDE_COPILOT_ASK_PLAN_APPROVAL: see the proxy.
 #
 # Arguments: bb adds --bb-permission-mode=<full|accept-edits> (the provider's
 # permissionCli); they go to the proxy, which takes that one off.
@@ -65,7 +66,7 @@ elif [[ -f "$here/../node_modules/@agentclientprotocol/claude-agent-acp/dist/ind
 elif command -v claude-agent-acp >/dev/null; then
     adapter=(claude-agent-acp)
 else
-    echo "claude-copilot-acp: the ACP adapter was not found: run npm install in the plugin folder, or set the ACP adapter command setting." >&2
+    echo "claude-copilot-acp: the ACP adapter was not found: run npm install in the plugin folder." >&2
     exit 1
 fi
 

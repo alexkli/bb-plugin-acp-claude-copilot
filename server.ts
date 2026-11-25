@@ -6,8 +6,8 @@ import { delimiter, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { defineRpcContract, type BbPluginApi } from "@get-bb/plugin-sdk";
 import { z } from "zod";
-import { ACP_PLUGIN_ID, AGENT_ID, readLegacyEntry, removeLegacyEntry, userEnv, type CustomAgent } from "./legacy-entry.ts";
-import { DISPLAY_NAME, PROVIDER_ID, envFileContent, isTakenError, parseExtraEnv, providerDeclaration } from "./provider.ts";
+import { ACP_PLUGIN_ID, AGENT_ID, readLegacyEntry, removeLegacyEntry } from "./legacy-entry.ts";
+import { DISPLAY_NAME, PROVIDER_ID, envFileContent, isTakenError, providerDeclaration } from "./provider.ts";
 import {
   apiGet,
   copilotApiMain,
@@ -68,10 +68,7 @@ const DEFAULT_SETTINGS: AcpSettings = {
   sonnetModel: "claude-sonnet-5-5",
   haikuModel: "claude-haiku-5-5",
   allModels: true,
-  adapterCommand: "",
   idleStopMinutes: 30,
-  sandbox: true,
-  extraEnv: "",
 };
 
 /** How often a watched thread's credits are read again (only while a window shows them). */
@@ -82,20 +79,12 @@ const ADAPTER = join("node_modules", "@agentclientprotocol", "claude-agent-acp")
 /** The agent's environment for these settings and the plugin's data folder. */
 export function agentEnvFor(s: AcpSettings, dataDir: string): Record<string, string | undefined> {
   return {
-    // The default model has no field on the settings page any more (bb's
-    // model picker chooses per thread), so an ANTHROPIC_MODEL in the extra
-    // variables wins over it.
-    ANTHROPIC_MODEL: s.defaultModel?.trim(),
-    // the user's own variables next, so the settings below win
-    ...parseExtraEnv(s.extraEnv),
     CLAUDE_COPILOT_DATA_DIR: dataDir,
+    ANTHROPIC_MODEL: s.defaultModel?.trim(),
     ANTHROPIC_DEFAULT_OPUS_MODEL: s.opusModel?.trim(),
     ANTHROPIC_DEFAULT_SONNET_MODEL: s.sonnetModel?.trim(),
     ANTHROPIC_DEFAULT_HAIKU_MODEL: s.haikuModel?.trim(),
     CLAUDE_COPILOT_ALL_MODELS: s.allModels === false ? "0" : undefined,
-    CLAUDE_AGENT_ACP: s.adapterCommand?.trim(),
-    // only the opt-out is set
-    CLAUDE_COPILOT_SANDBOX: s.sandbox === false ? "0" : undefined,
   };
 }
 
@@ -324,7 +313,6 @@ export default function plugin(bb: BbPluginApi) {
   }
   async function setSettings(patch: Partial<AcpSettings>): Promise<AcpSettings> {
     const next = acpSettingsSchema.parse({ ...(await getSettings()), ...patch });
-    parseExtraEnv(next.extraEnv); // throws on anything but NAME=value pairs
     await bb.storage.kv.set(SETTINGS_KEY, next);
     void sync().catch(() => {});
     return next;
@@ -358,23 +346,12 @@ export default function plugin(bb: BbPluginApi) {
     await chmod(envFile, 0o600);
   }
 
-  /** Carries the user's own variables from an earlier version's entry over to the Extra environment variables setting. */
-  async function carryOverUserEnv(entry: CustomAgent | undefined): Promise<void> {
-    const extra = userEnv(entry);
-    if (Object.keys(extra).length === 0) return;
-    const s = await getSettings();
-    const merged = { ...extra, ...parseExtraEnv(s.extraEnv) };
-    await bb.storage.kv.set(SETTINGS_KEY, { ...s, extraEnv: Object.entries(merged).map(([k, v]) => `${k}=${v}`).join(" ") });
-    bb.log.info(`Carried over ${Object.keys(extra).join(", ")} from the old agent entry to Extra environment variables`);
-  }
-
   let registration: { dispose(): void } | null = null;
 
   /** Writes the agent's env file, registers the provider (handing it over from an old entry) and removes a leftover entry; true when anything changed. */
   async function setUp(): Promise<boolean> {
     if (!isExecutable(launcher)) throw new Error(`the launcher ${launcher} is missing or not executable; reinstall the plugin`);
     const legacy = await readLegacyEntry(bb);
-    if (legacy?.entry !== undefined) await carryOverUserEnv(legacy.entry);
     await writeAgentFiles();
     let changed = false;
     if (registration === null) {
@@ -738,22 +715,18 @@ export default function plugin(bb: BbPluginApi) {
   ];
   const show = (s: AppStatus) => `${copilotLines(s).join("\n")}\n`;
 
-  /** Launcher, adapter, provider registration, agent settings file, sandbox and copilot-api; non-zero exit when something needs attention. */
+  /** Launcher, adapter, provider registration, agent settings file and copilot-api; non-zero exit when something needs attention. */
   async function status(): Promise<CliResult> {
-    const s = await getSettings();
     const lines: string[] = [];
     let ok = true;
     const launcherOk = isExecutable(launcher);
     ok &&= launcherOk;
     lines.push(`Launcher: ${launcher}${launcherOk ? "" : " (MISSING or not executable)"}`);
     const bundled = bundledAdapterVersion(pluginDir);
-    const adapter = s.adapterCommand?.trim();
     lines.push(
-      adapter
-        ? `ACP adapter: ${adapter} (ACP adapter command setting)`
-        : bundled
-          ? `ACP adapter: bundled @agentclientprotocol/claude-agent-acp ${bundled}`
-          : "ACP adapter: NOT BUNDLED (run npm install in the plugin folder); falls back to claude-agent-acp on PATH",
+      bundled
+        ? `ACP adapter: bundled @agentclientprotocol/claude-agent-acp ${bundled}`
+        : "ACP adapter: NOT BUNDLED (run npm install in the plugin folder); falls back to claude-agent-acp on PATH",
     );
     let provider: { pluginId?: string; capabilities?: { supportsFork?: boolean } } | undefined;
     try {
@@ -781,7 +754,6 @@ export default function plugin(bb: BbPluginApi) {
     const envOk = existsSync(envFile);
     ok &&= envOk;
     lines.push(`Agent settings file: ${envFile}${envOk ? "" : ` (MISSING; run: bb ${PLUGIN_ID} repair)`}`);
-    lines.push(`Bash sandbox in Accept Edits: ${s.sandbox === false ? "off" : "on"}`);
     const copilot = await appStatus();
     ok &&= copilot.signedIn;
     lines.push(...copilotLines(copilot));

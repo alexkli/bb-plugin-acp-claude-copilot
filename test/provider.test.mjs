@@ -4,7 +4,7 @@ import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { PERMISSION_CLI, PROVIDER_ID, envFileContent, isTakenError, parseExtraEnv, providerDeclaration } from "../provider.ts";
+import { PERMISSION_CLI, PROVIDER_ID, envFileContent, isTakenError, providerDeclaration } from "../provider.ts";
 import { registerWithHandover } from "../server.ts";
 
 test("the provider keeps the id provider-acp derived from the old entry, and adds forks", () => {
@@ -41,12 +41,6 @@ test("envFileContent: a shell file the launcher can source, values quoted, unset
   const out = execFileSync("bash", ["-c", `source "${join(dir, "agent.env")}"; printf '%s|%s' "$AWS_REGION" "$CLAUDE_AGENT_ACP"`], { encoding: "utf8" });
   assert.equal(out, "us-west-2|node '/a b/x.js'");
   assert.throws(() => envFileContent({ "BAD NAME": "x" }), /invalid environment variable name/);
-});
-
-test("parseExtraEnv reads NAME=value pairs and refuses anything else", () => {
-  assert.deepEqual(parseExtraEnv(" A=1  B_2=x=y\nC= "), { A: "1", B_2: "x=y", C: "" });
-  assert.deepEqual(parseExtraEnv(undefined), {});
-  assert.throws(() => parseExtraEnv("nope"), /not NAME=value/);
 });
 
 const taken = () => {

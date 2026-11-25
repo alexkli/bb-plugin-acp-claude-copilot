@@ -30,13 +30,8 @@ export const acpSettingsSchema = z.object({
   sonnetModel: z.string(),
   haikuModel: z.string(),
   allModels: z.boolean(),
-  adapterCommand: z.string(),
   /** Stop copilot-api after this many minutes without a running thread; 0 keeps it running. */
   idleStopMinutes: z.number().int().nonnegative(),
-  /** Run Bash in Claude Code's OS sandbox when a thread uses Accept Edits. */
-  sandbox: z.boolean(),
-  /** NAME=value pairs, separated by spaces, for the agent; the settings above win. */
-  extraEnv: z.string(),
 });
 export type AcpSettings = z.infer<typeof acpSettingsSchema>;
 
