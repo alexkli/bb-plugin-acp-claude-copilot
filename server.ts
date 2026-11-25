@@ -1,5 +1,5 @@
 import { spawn, type ChildProcess } from "node:child_process";
-import { accessSync, constants, existsSync, readFileSync } from "node:fs";
+import { accessSync, constants, existsSync, readFileSync, statSync } from "node:fs";
 import { chmod, mkdir, rm, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { delimiter, dirname, join } from "node:path";
@@ -82,10 +82,13 @@ const ADAPTER = join("node_modules", "@agentclientprotocol", "claude-agent-acp")
 /** The agent's environment for these settings and the plugin's data folder. */
 export function agentEnvFor(s: AcpSettings, dataDir: string): Record<string, string | undefined> {
   return {
-    // the user's own variables first, so the settings below win
+    // The default model has no field on the settings page any more (bb's
+    // model picker chooses per thread), so an ANTHROPIC_MODEL in the extra
+    // variables wins over it.
+    ANTHROPIC_MODEL: s.defaultModel?.trim(),
+    // the user's own variables next, so the settings below win
     ...parseExtraEnv(s.extraEnv),
     CLAUDE_COPILOT_DATA_DIR: dataDir,
-    ANTHROPIC_MODEL: s.defaultModel?.trim(),
     ANTHROPIC_DEFAULT_OPUS_MODEL: s.opusModel?.trim(),
     ANTHROPIC_DEFAULT_SONNET_MODEL: s.sonnetModel?.trim(),
     ANTHROPIC_DEFAULT_HAIKU_MODEL: s.haikuModel?.trim(),
@@ -94,6 +97,21 @@ export function agentEnvFor(s: AcpSettings, dataDir: string): Record<string, str
     // only the opt-out is set
     CLAUDE_COPILOT_SANDBOX: s.sandbox === false ? "0" : undefined,
   };
+}
+
+/** Last time copilot-api started or recorded a request: the newest mtime of its pid file and usage database; 0 if none. */
+export function copilotApiActivityAt(dataDir: string): number {
+  const p = paths(dataDir);
+  const db = join(p.home, "copilot-api.sqlite");
+  let latest = 0;
+  for (const file of [p.pid, db, `${db}-wal`]) {
+    try {
+      latest = Math.max(latest, statSync(file).mtimeMs);
+    } catch {
+      // not there (yet)
+    }
+  }
+  return latest;
 }
 
 const HANDOVER_ATTEMPTS = 40;
@@ -610,6 +628,10 @@ export default function plugin(bb: BbPluginApi) {
   // -- Idle stop ------------------------------------------------------------------
   // copilot-api stops when no Claude Code (Copilot ACP) thread has been running
   // for the configured minutes; the proxy starts it again with the next prompt.
+  // Besides running threads, copilot-api's own files count as activity: its pid
+  // file (a start by the proxy) and its usage database (each request), so a
+  // quick turn between two checks, or a start right after an idle stop, does
+  // not get copilot-api stopped at the next check.
 
   bb.background.service("idle-stop", {
     async start(signal) {
@@ -619,6 +641,7 @@ export default function plugin(bb: BbPluginApi) {
         if (signal.aborted) break;
         try {
           const { idleStopMinutes } = await getSettings();
+          lastActive = Math.max(lastActive, copilotApiActivityAt(await dataDir()));
           const running = await bb.sdk.threads.listRunning();
           let active = false;
           if (running.length > 0) {
@@ -632,6 +655,7 @@ export default function plugin(bb: BbPluginApi) {
           if (idleStopMinutes <= 0 || Date.now() - lastActive < idleStopMinutes * 60_000) continue;
           const dir = await dataDir();
           if ((await proxyStatus(dir)).running && (await stop(dir))) {
+            lastActive = Date.now();
             bb.log.info(`stopped copilot-api after ${idleStopMinutes} idle minutes`);
           }
         } catch (error) {

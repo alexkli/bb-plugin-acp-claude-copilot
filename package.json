@@ -1,7 +1,7 @@
 {
   "name": "bb-plugin-acp-claude-copilot",
-  "version": "0.2.1",
-  "description": "Run Claude Code threads over ACP on your GitHub Copilot subscription, including the GPT, Gemini and Grok models Copilot offers.",
+  "version": "1.0.0",
+  "description": "Run threads with the Claude Code harness over ACP on your GitHub Copilot subscription, including any model Copilot offers.",
   "keywords": [
     "bb-plugin",
     "claude-code",
@@ -24,7 +24,7 @@
   },
   "bb": {
     "name": "Claude Copilot ACP provider",
-    "description": "Run Claude Code threads over ACP on your GitHub Copilot subscription, including the GPT, Gemini and Grok models Copilot offers.",
+    "description": "Run threads with the Claude Code harness over ACP on your GitHub Copilot subscription, including any model Copilot offers.",
     "branding": {
       "icon": "./assets/logo.svg"
     },

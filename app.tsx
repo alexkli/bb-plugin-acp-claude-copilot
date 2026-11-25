@@ -7,9 +7,10 @@
 //   Same layout as assets/logo.svg (the branding and marketplace icon): keep
 //   in sync.
 // - the plan card for the proxy's ::claude-copilot-plan directive;
-// - settings section: GitHub sign-in and copilot-api status first, then the
-//   model dropdowns (from Copilot's live model list), the ACP adapter and the
-//   copilot-api config.json editor;
+// - settings section, in bordered cards like bb's own Claude Code provider
+//   screen: GitHub sign-in and copilot-api status (with the copilot-api
+//   config.json editor folded in), the Claude Code agent options, then the
+//   model mapping (from Copilot's live model list);
 // - usage dashboard page (one tab per local copilot-api instance) + footer button;
 // - session credits under the prompt of Copilot ACP threads, next to bb's context-window control (session-credits.tsx).
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
@@ -24,7 +25,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { AcpSettings, AppStatus, appContract, CopilotModel, Instance, SettingsView } from "./contract";
 import { CLAUDE_MARK, COPILOT_PATHS } from "./icon-paths";
-import { MESSAGE_FETCH, MESSAGE_RESPONSE, VIRTUAL } from "./dashboard";
+import { MESSAGE_FETCH, MESSAGE_RESPONSE, parseVirtualPath, virtualEndpoint } from "./dashboard";
 import { SessionCreditsAction, SessionCreditsCompact } from "./session-credits";
 
 const PROVIDER_ID = "acp-claude-copilot";
@@ -167,10 +168,52 @@ function Field({ label, description, children }: { label: string; description?: 
 function Section({ title, description, children }: { title: string; description?: ReactNode; children: ReactNode }) {
   return (
     <section className="flex flex-col gap-2">
-      <h3 className="text-sm font-medium">{title}</h3>
-      {description ? <p className="text-sm text-muted-foreground">{description}</p> : null}
-      {children}
+      <div className="flex flex-col gap-0.5">
+        <h3 className="text-sm font-medium">{title}</h3>
+        {description ? <p className="text-xs text-muted-foreground">{description}</p> : null}
+      </div>
+      <div className="flex flex-col gap-4 rounded-xl border bg-card p-5">{children}</div>
     </section>
+  );
+}
+
+function ToggleRow({
+  label,
+  description,
+  checked,
+  disabled,
+  onChange,
+}: {
+  label: string;
+  description?: ReactNode;
+  checked: boolean;
+  disabled: boolean;
+  onChange: (checked: boolean) => void;
+}) {
+  return (
+    <div className="flex items-start justify-between gap-4">
+      <div className="flex flex-col gap-0.5 text-sm">
+        <span className="font-medium leading-snug">{label}</span>
+        {description ? <span className="text-xs leading-relaxed text-muted-foreground">{description}</span> : null}
+      </div>
+      <button
+        type="button"
+        role="switch"
+        aria-checked={checked}
+        aria-label={label}
+        disabled={disabled}
+        onClick={() => onChange(!checked)}
+        className={`relative mt-0.5 inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 ${
+          checked ? "bg-foreground" : "bg-muted-foreground/30"
+        }`}
+      >
+        <span
+          className={`pointer-events-none block h-4 w-4 rounded-full bg-background shadow-sm transition-transform ${
+            checked ? "translate-x-4" : "translate-x-0"
+          }`}
+        />
+      </button>
+    </div>
   );
 }
 
@@ -410,79 +453,47 @@ function SettingsSection() {
           </Button>
         </div>
         {error ? <p className="text-sm text-destructive">{error}</p> : null}
-      </Section>
 
-      <Section
-        title="Models"
-        description={
-          models.length === 0
-            ? "The model list loads from Copilot once copilot-api has run; until then only the current values are shown."
-            : "Copilot's chat models. Non-Anthropic models run through copilot-api's Messages translation. Changes apply to new threads."
-        }
-      >
-        {settings ? (
-          <div className="flex flex-col">
-            <Field label="Default model" description="Preselected for new Claude Code (Copilot ACP) threads.">
-              <ModelSelect value={settings.defaultModel} models={models} disabled={settingsDisabled} onChange={(v) => saveSettings({ defaultModel: v })} />
-            </Field>
-            <Field label="Opus model" description="What Claude Code's opus alias resolves to.">
-              <ModelSelect value={settings.opusModel} models={models} disabled={settingsDisabled} onChange={(v) => saveSettings({ opusModel: v })} />
-            </Field>
-            <Field label="Sonnet model" description="What Claude Code's sonnet alias resolves to.">
-              <ModelSelect value={settings.sonnetModel} models={models} disabled={settingsDisabled} onChange={(v) => saveSettings({ sonnetModel: v })} />
-            </Field>
-            <Field label="Haiku model" description="Used by Claude Code for background tasks such as titles and summaries.">
-              <ModelSelect value={settings.haikuModel} models={models} disabled={settingsDisabled} onChange={(v) => saveSettings({ haikuModel: v })} />
-            </Field>
-            <label className="flex items-start gap-2 py-1.5 text-sm">
-              <input
-                type="checkbox"
-                className="mt-0.5"
-                checked={settings.allModels}
-                disabled={settingsDisabled}
-                onChange={(e) => saveSettings({ allModels: e.target.checked })}
-              />
-              <span className="flex flex-col gap-0.5">
-                <span className="font-medium">All Copilot models in the picker</span>
-                <span className="text-xs text-muted-foreground">
-                  List every Copilot chat model (GPT, Gemini, Grok, ...) in the model picker, not only Claude Code's own.
-                </span>
-              </span>
-            </label>
-            <Field label="Stop copilot-api when idle (minutes)" description="0 keeps it running. The next message starts it again.">
-              <CommitInput
-                type="number"
-                value={String(settings.idleStopMinutes)}
-                disabled={settingsDisabled}
-                onCommit={(v) => saveSettings({ idleStopMinutes: Math.max(0, Math.round(Number(v) || 0)) })}
-              />
-            </Field>
+        <details className="group border-t pt-3">
+          <summary className="cursor-pointer select-none rounded-sm text-sm font-medium text-muted-foreground hover:text-foreground focus:outline-none focus-visible:ring-1 focus-visible:ring-ring">
+            Advanced: copilot-api config.json
+          </summary>
+          <div className="mt-3 flex flex-col gap-3">
+            <p className="text-xs text-muted-foreground">
+              Options for the plugin's copilot-api, such as model mappings and reasoning efforts; see the copilot-api README. The gateway keys are managed by the plugin and not shown. Saving reloads a running copilot-api.
+            </p>
+            <textarea
+              className="min-h-64 w-full rounded-md border bg-transparent p-3 font-mono text-xs"
+              spellCheck={false}
+              value={config ?? ""}
+              disabled={config === null}
+              onChange={(event) => {
+                setConfig(event.target.value);
+                setConfigMessage(null);
+              }}
+            />
+            <div className="flex flex-wrap items-center gap-3">
+              <Button size="sm" disabled={config === null || busy !== null} onClick={saveConfig}>
+                {busy === "config" ? "Saving…" : "Save"}
+              </Button>
+              <Button size="sm" variant="ghost" disabled={busy !== null} onClick={loadConfig}>
+                Revert
+              </Button>
+              {configMessage ? <span className="text-sm text-muted-foreground">{configMessage}</span> : null}
+            </div>
           </div>
-        ) : settingsError ? null : (
-          <p className="text-sm text-muted-foreground">Loading…</p>
-        )}
-        {settingsError ? <p className="text-sm text-destructive">{settingsError}</p> : null}
+        </details>
       </Section>
 
       {settings ? (
-        <Section title="Agent">
-          <label className="flex items-start gap-2 py-1.5 text-sm">
-            <input
-              type="checkbox"
-              className="mt-0.5"
-              checked={settings.sandbox}
-              disabled={settingsDisabled}
-              onChange={(e) => saveSettings({ sandbox: e.target.checked })}
-            />
-            <span className="flex flex-col gap-0.5">
-              <span className="font-medium">Bash sandbox in Accept Edits</span>
-              <span className="text-xs text-muted-foreground">
-                Run Claude Code's Bash commands in its OS sandbox when a thread uses Accept Edits, as bb's Claude Code provider does:
-                writes stay inside the workspace, and Claude asks before running a command outside the sandbox. Full Access never
-                uses the sandbox. A change applies when a thread's agent next starts.
-              </span>
-            </span>
-          </label>
+        <Section title="Claude Code" description="Options for the Claude Code agent of this provider. Changes apply when a thread's agent next starts.">
+          <ToggleRow
+            label="Bash sandbox in Accept Edits"
+            description="Run Claude Code's Bash commands in its OS sandbox when a thread uses Accept Edits, as bb's Claude Code provider does: writes stay inside the workspace, and Claude asks before running a command outside the sandbox. Full Access never uses the sandbox."
+            checked={settings.sandbox}
+            disabled={settingsDisabled}
+            onChange={(checked) => saveSettings({ sandbox: checked })}
+          />
           <Field
             label="ACP adapter command"
             description="Optional command that runs @agentclientprotocol/claude-agent-acp, e.g. a pinned install. Default: the adapter bundled with the plugin."
@@ -496,7 +507,7 @@ function SettingsSection() {
           </Field>
           <Field
             label="Extra environment variables"
-            description="Optional NAME=value pairs, separated by spaces, for the agent, e.g. CLAUDE_COPILOT_ASK_PLAN_APPROVAL=0. The settings above win over these. A change applies when a thread's agent next starts."
+            description="Optional NAME=value pairs, separated by spaces, for the agent, e.g. CLAUDE_COPILOT_ASK_PLAN_APPROVAL=0. The settings on this page win over these."
           >
             <CommitInput
               type="text"
@@ -505,33 +516,42 @@ function SettingsSection() {
               onCommit={(v) => saveSettings({ extraEnv: v.trim() })}
             />
           </Field>
-          {settingsError ? <p className="text-sm text-destructive">{settingsError}</p> : null}
         </Section>
       ) : null}
 
       <Section
-        title="copilot-api config.json"
-        description="Options for the plugin's copilot-api, such as model mappings and reasoning efforts; see the copilot-api README. The gateway keys are managed by the plugin and not shown. Saving reloads a running copilot-api."
+        title="Models"
+        description={
+          models.length === 0
+            ? "The model list loads from Copilot once copilot-api has run; until then only the current values are shown."
+            : "Copilot's chat models for Claude Code's model aliases. Non-Anthropic models run through copilot-api's Messages translation. Changes apply to new threads."
+        }
       >
-        <textarea
-          className="min-h-64 w-full rounded-md border bg-transparent p-3 font-mono text-xs"
-          spellCheck={false}
-          value={config ?? ""}
-          disabled={config === null}
-          onChange={(event) => {
-            setConfig(event.target.value);
-            setConfigMessage(null);
-          }}
-        />
-        <div className="flex flex-wrap items-center gap-3">
-          <Button size="sm" disabled={config === null || busy !== null} onClick={saveConfig}>
-            {busy === "config" ? "Saving…" : "Save"}
-          </Button>
-          <Button size="sm" variant="ghost" disabled={busy !== null} onClick={loadConfig}>
-            Revert
-          </Button>
-          {configMessage ? <span className="text-sm text-muted-foreground">{configMessage}</span> : null}
-        </div>
+        {settings ? (
+          <div className="flex flex-col gap-2">
+            <Field label="Opus model" description="What Claude Code's opus alias resolves to.">
+              <ModelSelect value={settings.opusModel} models={models} disabled={settingsDisabled} onChange={(v) => saveSettings({ opusModel: v })} />
+            </Field>
+            <Field label="Sonnet model" description="What Claude Code's sonnet alias resolves to.">
+              <ModelSelect value={settings.sonnetModel} models={models} disabled={settingsDisabled} onChange={(v) => saveSettings({ sonnetModel: v })} />
+            </Field>
+            <Field label="Haiku model" description="Used by Claude Code for background tasks such as titles and summaries.">
+              <ModelSelect value={settings.haikuModel} models={models} disabled={settingsDisabled} onChange={(v) => saveSettings({ haikuModel: v })} />
+            </Field>
+            <div className="pt-2">
+              <ToggleRow
+                label="All Copilot models in the picker"
+                description="List every Copilot chat model (GPT, Gemini, Grok, ...) in the model picker, not only Claude Code's own."
+                checked={settings.allModels}
+                disabled={settingsDisabled}
+                onChange={(checked) => saveSettings({ allModels: checked })}
+              />
+            </div>
+          </div>
+        ) : settingsError ? null : (
+          <p className="text-sm text-muted-foreground">Loading…</p>
+        )}
+        {settingsError ? <p className="text-sm text-destructive">{settingsError}</p> : null}
       </Section>
     </div>
   );
@@ -580,9 +600,10 @@ function UsagePage() {
     async function onMessage(event: MessageEvent) {
       const target = frame.current?.contentWindow;
       if (!target || event.source !== target || !isFetchRequest(event.data)) return;
-      const { id, path } = event.data;
+      const { id, path: rawPath } = event.data;
+      const { instance, path } = parseVirtualPath(rawPath, selectedRef.current);
       try {
-        const query = new URLSearchParams({ path, instance: selectedRef.current });
+        const query = new URLSearchParams({ path, instance });
         const res = await fetch(`${BASE}/proxy?${query}`);
         target.postMessage(
           {
@@ -602,7 +623,7 @@ function UsagePage() {
     return () => window.removeEventListener("message", onMessage);
   }, []);
 
-  const endpoint = `${window.location.origin}${VIRTUAL}/usage`;
+  const endpoint = virtualEndpoint(window.location.origin, selected);
   const src = `${BASE}/viewer?${new URLSearchParams({ endpoint, period: "this_month" })}`;
   return (
     <div className="flex h-full w-full flex-col">
@@ -614,14 +635,22 @@ function UsagePage() {
               type="button"
               role="tab"
               aria-selected={instance.id === selected}
-              title={instance.home || undefined}
+              title={
+                instance.home
+                  ? instance.own
+                    ? instance.home
+                    : `${instance.home} (${instance.port ? `running on :${instance.port}` : "stopped — reading saved usage database"})`
+                  : undefined
+              }
               className={`whitespace-nowrap rounded-md px-3 py-1 text-sm ${
                 instance.id === selected ? "bg-accent text-accent-foreground" : "text-muted-foreground hover:bg-accent/50"
               }`}
               onClick={() => setSelected(instance.id)}
             >
               {instance.label}
-              {!instance.own && instance.port ? <span className="text-muted-foreground"> :{instance.port}</span> : null}
+              {!instance.own ? (
+                <span className="text-muted-foreground">{instance.port ? ` :${instance.port}` : " (stopped)"}</span>
+              ) : null}
             </button>
           ))}
         </div>
@@ -655,8 +684,6 @@ export default definePluginApp((app) => {
   app.experimental_icons.register({ name: COPILOT_ICON, component: CopilotIcon });
   app.slots.settingsSection({
     id: "copilot",
-    title: "Claude Code (Copilot ACP)",
-    description: "GitHub sign-in, models and the copilot-api used by the Claude Code (Copilot ACP) agent.",
     component: SettingsSection,
   });
   app.slots.navPanel({

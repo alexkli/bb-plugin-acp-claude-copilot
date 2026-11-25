@@ -30,6 +30,7 @@
     "contract.ts",
     "dashboard.ts",
     "usage.ts",
+    "instances.ts",
     "session-credits.tsx",
     "icon-paths.ts",
     "components",

@@ -45,8 +45,8 @@ Gemini models next to the Claude models:
 
 ![New thread with the Claude Code (Copilot ACP) provider selected and its model list open, showing Claude, Gemini and GPT models](docs/overview.png)
 
-Settings: GitHub sign-in and copilot-api state first, then the model mapping,
-then the agent's Bash sandbox, adapter and extra environment variables.
+Settings: GitHub sign-in and copilot-api state first, then the agent's Bash
+sandbox, adapter and extra environment variables, then the model mapping.
 
 ![Claude Copilot ACP provider settings with GitHub account, copilot-api status, model dropdowns, idle stop, Bash sandbox in Accept Edits, ACP adapter command and extra environment variables](docs/settings.png)
 
@@ -56,24 +56,27 @@ The **Copilot usage** page: copilot-api's token usage dashboard inside bb.
 
 ## In bb
 
-- **Settings → Claude Copilot ACP provider**: one section, owned by the plugin
-  (not bb's declarative form) so it can be ordered and use live data: GitHub
-  sign-in (device code), account and copilot-api state (start / stop /
-  restart); model dropdowns from Copilot's model list (default model, Opus /
-  Sonnet / Haiku mapping, all Copilot models in the picker) and idle-stop
-  minutes; the Bash sandbox in Accept Edits and the ACP adapter
-  command; copilot-api's `config.json` (saving reloads it; the
-  plugin-managed gateway keys are hidden and preserved). The settings are kept
-  in the plugin's storage and written to the agent's settings file.
+- **Settings → Claude Copilot ACP provider**: owned by the plugin (not bb's
+  declarative form) so it can be ordered and use live data, grouped into
+  three boxes like bb's own Claude Code provider screen: **GitHub Copilot**
+  (device-code sign-in, account and copilot-api start / stop / restart, plus
+  a collapsed-by-default `copilot-api config.json` editor; saving reloads it,
+  and the plugin-managed gateway keys are hidden and preserved); **Claude
+  Code** (Bash sandbox in Accept Edits, ACP adapter command, extra environment
+  variables); and **Models** (Opus / Sonnet / Haiku alias dropdowns from
+  Copilot's live model list, all Copilot models in the picker). The settings
+  are kept in the plugin's storage and written to the agent's settings file.
 - **Copilot usage** page and sidebar-footer button: copilot-api's usage
   dashboard in a sandboxed iframe whose data requests go through the plugin
   (`/viewer`, `/proxy` routes), so it works from bb on a phone too. Tabs at
   the top switch between local copilot-api instances: this plugin's (default)
   and any other copilot-api home with a usage database, except other bb
   plugins' own (found from running copilot-api processes and the default
-  `~/.local/share/copilot-api`). Other
-  instances are read from a read-only snapshot (`VACUUM INTO`) with
-  copilot-api's own query code (`usage-reader.mjs`).
+  `~/.local/share/copilot-api`); a stopped one is labeled "(stopped)". Each
+  tab has its own virtual endpoint (`/__acp_claude_copilot/<instance>/usage`).
+  Other instances are read from a read-only snapshot (`VACUUM INTO`, with
+  stale `-wal`/`-shm` files removed and refreshes serialized per instance)
+  with copilot-api's own query code (`usage-reader.mjs`).
 - **Copilot credits under the prompt**: the Copilot AI credits the thread's
   Claude Code session has used so far, as copilot-api recorded them (keyed by
   the session id, which the ACP adapter uses as Claude Code's session id),
@@ -136,9 +139,9 @@ Claude Copilot provider plugin's copilot-api.
 When a thread starts, and again before each message, the proxy starts
 copilot-api if it isn't running. A lock file makes sure that threads starting
 at the same time start only one. copilot-api runs detached and serves all
-threads. The plugin stops it when no Claude Code (Copilot ACP) thread has been
-running for the configured minutes (**Stop copilot-api when idle**, default
-30; 0 keeps it running); the next message starts it again on the same port.
+threads. The plugin stops it after 30 idle minutes: no Claude Code (Copilot
+ACP) thread running, no copilot-api start and no request recorded in its
+usage database. The next message starts it again on the same port.
 
 The proxy only starts copilot-api after a GitHub sign-in. When copilot-api
 can't serve a message (not signed in, or it didn't start), bb gets the message
@@ -177,7 +180,8 @@ Turn **All Copilot models in the picker** off to get only Claude Code's own
 picker (Default, Opus, Sonnet, Haiku). If you set `CLAUDE_MODEL_CONFIG` in the
 agent's `env` yourself, the proxy leaves it alone.
 
-**Default model** sets `ANTHROPIC_MODEL`, the model of the "Default" row.
+The model of the "Default" row is `claude-opus-5-5` (`ANTHROPIC_MODEL`); set
+`ANTHROPIC_MODEL` in **Extra environment variables** to change it.
 **Opus / Sonnet / Haiku model** set the Copilot models behind Claude Code's
 aliases (`ANTHROPIC_DEFAULT_*_MODEL`). Claude Code also uses those for
 subagents and background tasks.
@@ -190,11 +194,12 @@ variables to a file only your user can read
 reads on every start. A change applies when a thread's agent next starts. To
 pass other variables to the agent, add them to **Extra environment
 variables** as `NAME=value` pairs separated by spaces, e.g.
-`CLAUDE_COPILOT_ASK_PLAN_APPROVAL=0`; the settings in the table win over them.
+`CLAUDE_COPILOT_ASK_PLAN_APPROVAL=0`; the settings in the table win over them,
+except the default model.
 
 | Setting | Variable | Default |
 | --- | --- | --- |
-| Default model | `ANTHROPIC_MODEL` | `claude-opus-5-5` |
+| (default model; extra variables win) | `ANTHROPIC_MODEL` | `claude-opus-5-5` |
 | Opus model | `ANTHROPIC_DEFAULT_OPUS_MODEL` | `claude-opus-5-5` |
 | Sonnet model | `ANTHROPIC_DEFAULT_SONNET_MODEL` | `claude-sonnet-5-5` |
 | Haiku model | `ANTHROPIC_DEFAULT_HAIKU_MODEL` | `claude-haiku-5-5` |

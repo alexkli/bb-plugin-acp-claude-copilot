@@ -27,13 +27,12 @@ a thread's agent next starts.
 
 | Setting | Env for the agent |
 | --- | --- |
-| Default model, default `claude-opus-5-5` | `ANTHROPIC_MODEL` |
+| (no field) Default model `claude-opus-5-5`; an `ANTHROPIC_MODEL` in Extra environment variables wins | `ANTHROPIC_MODEL` |
 | Opus / Sonnet / Haiku model: the Copilot models behind Claude Code's aliases | `ANTHROPIC_DEFAULT_OPUS_MODEL`, `..._SONNET_MODEL`, `..._HAIKU_MODEL` |
 | All Copilot models in the picker, default on | `CLAUDE_COPILOT_ALL_MODELS=0` when off |
 | Bash sandbox in Accept Edits, default on | `CLAUDE_COPILOT_SANDBOX=0` when off |
 | ACP adapter command. Default: the adapter bundled with the plugin | `CLAUDE_AGENT_ACP` |
-| Stop copilot-api when idle (minutes), default 30; 0 keeps it running | none |
-| Extra environment variables: `NAME=value` pairs separated by spaces; the settings above win | as given |
+| Extra environment variables: `NAME=value` pairs separated by spaces; the settings above win, except the default model | as given |
 | (the plugin's data folder) | `CLAUDE_COPILOT_DATA_DIR` |
 
 Never print copilot-api's keys (`proxy.json`, `config.json` auth) or the GitHub
@@ -44,7 +43,7 @@ token (`copilot-api/github_token`) from the data folder.
 - GitHub sign-in: the settings section, or `bb acp-claude-copilot login`
   (device code; the user enters it on github.com). `logout` signs out.
 - The proxy starts copilot-api when a thread starts and before each message if
-  it stopped; the plugin stops it after the idle minutes. `start` and `stop`
+  it stopped; the plugin stops it after 30 idle minutes. `start` and `stop`
   do it by hand. A stopped copilot-api is normal.
 - A message that comes back with "Not signed in to GitHub Copilot" or
   "copilot-api is not running" never reached Claude: sign in, or check
