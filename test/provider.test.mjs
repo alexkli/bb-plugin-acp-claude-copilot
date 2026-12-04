@@ -17,7 +17,7 @@ test("the provider keeps the id provider-acp derived from the old entry, and add
   assert.deepEqual(d.capabilities.permissionModes, ["accept-edits", "full"]);
   assert.deepEqual(d.experimental_bridgeOptions, {
     acpLaunchSpec: {
-      displayName: "Claude Code (Copilot ACP)",
+      displayName: "Claude Code on GitHub Copilot (ACP)",
       command: "/p/bin/claude-copilot-acp",
       args: [],
       env: { CLAUDE_COPILOT_ENV_FILE: "/data/agent.env" },

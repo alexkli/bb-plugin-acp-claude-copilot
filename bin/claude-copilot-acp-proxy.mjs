@@ -103,7 +103,7 @@ async function copilotEnvironment() {
 const { env: childEnv, labels: MODEL_LABELS } = await copilotEnvironment();
 
 const PLUGIN_DIR = join(import.meta.dirname, "..");
-const SETTINGS_HINT = "Settings → Plugins → Claude Copilot ACP provider";
+const SETTINGS_HINT = "Settings → Plugins → Claude Code on GitHub Copilot (ACP)";
 
 /** Why copilot-api can't serve a prompt, for bb to show in the thread. */
 const notRunningMessage = (status) =>

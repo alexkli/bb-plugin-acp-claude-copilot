@@ -41,7 +41,7 @@ if [[ -n "${CLAUDE_COPILOT_ENV_FILE:-}" && -r "$CLAUDE_COPILOT_ENV_FILE" ]]; the
 fi
 
 # Claude Code against copilot-api's Anthropic Messages API (as the Claude Code
-# (Copilot) provider configures it)
+# on GitHub Copilot plugin configures it)
 export CLAUDE_CODE_USE_BEDROCK=0
 export CLAUDE_CODE_USE_VERTEX=0
 export CLAUDE_CODE_AUTO_MODE_SERVER=0          # copilot-api has no auto-mode endpoint

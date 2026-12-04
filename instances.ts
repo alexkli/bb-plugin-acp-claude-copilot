@@ -1,5 +1,5 @@
 // Discovery and snapshot helpers for other local copilot-api instances. Same
-// file as in the Claude Copilot provider plugin.
+// file as in the Claude Code on GitHub Copilot plugin.
 import { existsSync, statSync } from "node:fs";
 import { mkdir, rename, rm } from "node:fs/promises";
 import { dirname } from "node:path";

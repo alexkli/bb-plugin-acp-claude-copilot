@@ -5,7 +5,7 @@ import type { PluginProviderDeclaration } from "@get-bb/plugin-sdk";
 // entry ("acp-" + "claude-copilot"), so existing threads, which store only
 // the provider id, keep working.
 export const PROVIDER_ID = "acp-claude-copilot";
-export const DISPLAY_NAME = "Claude Code (Copilot ACP)";
+export const DISPLAY_NAME = "Claude Code on GitHub Copilot (ACP)";
 
 /**
  * bb's permission mode, passed to the launcher on every start (bb restarts the
@@ -48,8 +48,8 @@ export function providerDeclaration(launcher: string, envFile: string): PluginPr
     displayName: DISPLAY_NAME,
     family: "acp",
     strings: {
-      signInHint: "Sign in to GitHub Copilot under Settings → Plugins → Claude Copilot ACP provider, or run: bb acp-claude-copilot login",
-      expiredHint: "Your GitHub Copilot sign-in expired or was refused. Sign in again under Settings → Plugins → Claude Copilot ACP provider, then send the message again.",
+      signInHint: "Sign in to GitHub Copilot under Settings → Plugins → Claude Code on GitHub Copilot (ACP), or run: bb acp-claude-copilot login",
+      expiredHint: "Your GitHub Copilot sign-in expired or was refused. Sign in again under Settings → Plugins → Claude Code on GitHub Copilot (ACP), then send the message again.",
       installUrl: "https://github.com/alexkli/bb-plugin-acp-claude-copilot#setup",
     },
     serviceTiers: [
@@ -79,7 +79,7 @@ const ENV_NAME = /^[A-Za-z_][A-Za-z0-9_]*$/;
 
 /** A shell file of `export NAME='value'` lines for the launcher to source; unset values are left out. */
 export function envFileContent(env: Readonly<Record<string, string | undefined>>): string {
-  const lines = ["# Written by the Claude Copilot ACP provider plugin from its settings; read by bin/claude-copilot-acp."];
+  const lines = ["# Written by the Claude Code on GitHub Copilot (ACP) plugin from its settings; read by bin/claude-copilot-acp."];
   for (const [name, value] of Object.entries(env)) {
     if (value === undefined || value === "") continue;
     if (!ENV_NAME.test(name)) throw new Error(`invalid environment variable name ${JSON.stringify(name)}`);

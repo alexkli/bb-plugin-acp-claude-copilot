@@ -1,9 +1,9 @@
 // Frontend of bb-plugin-acp-claude-copilot. Same settings page, usage page and
-// credits indicator as the Claude Copilot provider plugin:
-// - provider icon for the "Claude Code (Copilot ACP)" ACP agent (provider id
+// credits indicator as the Claude Code on GitHub Copilot plugin:
+// - provider icon for the "Claude Code on GitHub Copilot (ACP)" ACP agent (provider id
 //   acp-claude-copilot): the Claude mark and the GitHub Copilot glyph at equal
 //   size on a diagonal, Claude on top, monochrome in the text color, so it is
-//   told apart from the colored icon of the Claude Copilot provider plugin.
+//   told apart from the colored icon of the Claude Code on GitHub Copilot plugin.
 //   Same layout as assets/logo.svg (the branding and marketplace icon): keep
 //   in sync.
 // - the plan card for the proxy's ::claude-copilot-plan directive;

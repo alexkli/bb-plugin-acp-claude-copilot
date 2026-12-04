@@ -1,7 +1,8 @@
 // bb -> agent session rewrites for the ACP proxy: bb's permission mode, the
 // Bash sandbox and the Claude Code options the proxy sets for bb. Pure
 // functions, so they can be tested without a running agent. The same file is
-// in the Claude Bedrock ACP and Claude Copilot ACP plugins.
+// in the Claude Code on Amazon Bedrock (ACP) and Claude Code on GitHub
+// Copilot (ACP) plugins.
 
 /**
  * The argument bb adds to the launch through the agent entry's `permissionCli`

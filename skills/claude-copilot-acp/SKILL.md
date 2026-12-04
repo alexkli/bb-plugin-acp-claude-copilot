@@ -1,9 +1,9 @@
 ---
 name: claude-copilot-acp
-description: "Configure or troubleshoot the Claude Code (Copilot ACP) provider (acp-claude-copilot): GitHub Copilot sign-in, the plugin's copilot-api, Copilot models in the picker, permission modes and the Bash sandbox, plan approval, /compact and forks, the handover from the old ACP custom agent, session credits and the premium-request usage entry."
+description: "Configure or troubleshoot the Claude Code on GitHub Copilot (ACP) provider (acp-claude-copilot): GitHub Copilot sign-in, the plugin's copilot-api, Copilot models in the picker, permission modes and the Bash sandbox, plan approval, /compact and forks, the handover from the old ACP custom agent, session credits and the premium-request usage entry."
 ---
 
-# Claude Code (Copilot ACP)
+# Claude Code on GitHub Copilot (ACP)
 
 The plugin `acp-claude-copilot` runs Claude Code on a GitHub Copilot
 subscription as an ACP agent, through the plugin's own copilot-api (an
@@ -20,7 +20,7 @@ working. Don't add the entry back: two plugins can't hold one provider id.
 ## Settings
 
 The plugin keeps its settings itself and edits them in its own section:
-Settings → Plugins → Claude Copilot ACP provider (not `bb plugin config`). The
+Settings → Plugins → Claude Code on GitHub Copilot (ACP) (not `bb plugin config`). The
 plugin writes them to `~/.bb/plugins/acp-claude-copilot/host-data/agent.env`
 (mode 0600), which the launcher reads on every start, so a change applies when
 a thread's agent next starts.

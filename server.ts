@@ -575,8 +575,8 @@ export default function plugin(bb: BbPluginApi) {
     if (!status.running) {
       return c.text(
         status.signedIn
-          ? "copilot-api did not start; see the Claude Copilot ACP plugin settings."
-          : "Sign in to GitHub Copilot in the Claude Copilot ACP plugin settings first.",
+          ? "copilot-api did not start; see the Claude Code on GitHub Copilot (ACP) plugin settings."
+          : "Sign in to GitHub Copilot in the Claude Code on GitHub Copilot (ACP) plugin settings first.",
         503,
       );
     }
@@ -603,7 +603,7 @@ export default function plugin(bb: BbPluginApi) {
   });
 
   // -- Idle stop ------------------------------------------------------------------
-  // copilot-api stops when no Claude Code (Copilot ACP) thread has been running
+  // copilot-api stops when no Claude Code on GitHub Copilot (ACP) thread has been running
   // for the configured minutes; the proxy starts it again with the next prompt.
   // Besides running threads, copilot-api's own files count as activity: its pid
   // file (a start by the proxy) and its usage database (each request), so a

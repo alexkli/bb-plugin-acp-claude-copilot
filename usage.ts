@@ -1,5 +1,5 @@
 // Server side of the Copilot usage page and the copilot-api config.json editor.
-// Same behavior as the Claude Copilot provider plugin's host entry; this
+// Same behavior as the Claude Code on GitHub Copilot plugin's host entry; this
 // plugin has no host entry, so the bb server (on the machine copilot-api runs
 // on) does it directly.
 //
@@ -187,8 +187,9 @@ export async function listInstances(dataDir: string): Promise<Instance[]> {
   const instances: Instance[] = [{ id: OWN_INSTANCE_ID, label: "bb plugin", home: ownHome, own: true, port: portOf(ownHome) }];
   const homes = new Set<string>([defaultHome(), ...running.map((r) => r.home)]);
   homes.delete(ownHome);
-  // Other bb plugins' own copilot-api (e.g. the Claude Copilot / Claude Copilot
-  // ACP sibling) belongs to that plugin's usage page, not this one.
+  // Other bb plugins' own copilot-api (e.g. the sibling Claude Code on GitHub
+  // Copilot plugin, with or without ACP) belongs to that plugin's usage page,
+  // not this one.
   const pluginsRoot = dirname(dirname(dataDir)) + sep;
   for (const home of homes) {
     if (home.startsWith(pluginsRoot)) continue;

@@ -1,13 +1,13 @@
 # bb-plugin-acp-claude-copilot
 
 Claude Code on your **GitHub Copilot** subscription as an ACP agent in
-[bb](https://getbb.app), shown as **Claude Code (Copilot ACP)** in the provider
+[bb](https://getbb.app), shown as **Claude Code on GitHub Copilot (ACP)** in the provider
 picker. Claude Code runs through its own copy of
 [copilot-api](https://github.com/caozhiyuan/copilot-api), which turns Copilot
 into an Anthropic Messages API. Besides Claude, you can pick Copilot's GPT,
 Gemini, Grok and other chat models per thread.
 
-It is the ACP variant of the Claude Copilot provider plugin
+It is the ACP variant of the Claude Code on GitHub Copilot plugin
 (`bb-plugin-claude-copilot`). The two are independent: neither needs the
 other, and both can be installed at the same time without getting in each
 other's way. Each has its own provider, GitHub sign-in, copilot-api, port and
@@ -31,23 +31,22 @@ It has these parts:
   `/compact`, forks and side chats, and passes the plugin settings to the
   agent. It gives the
   provider the Claude mark and the Copilot glyph as its icon, monochrome to
-  tell it apart from the colored icon of the Claude Copilot provider plugin.
-  It has the same settings page and **Copilot usage** page as the Claude
-  Copilot provider plugin, shows each thread's Copilot credits under the
+  tell it apart from the colored icon of the Claude Code on GitHub Copilot plugin.
+  It has the same settings page and **Copilot usage** page as the Claude Code on GitHub Copilot plugin, shows each thread's Copilot credits under the
   prompt (see [In bb](#in-bb)),
   and adds the Copilot premium-request quota to bb's Provider usage panel. It
   uses only the public plugin SDK.
 
 ## Screenshots
 
-**Claude Code (Copilot ACP)** in the model picker, with Copilot's GPT and
+**Claude Code on GitHub Copilot (ACP)** in the model picker, with Copilot's GPT and
 Gemini models next to the Claude models:
 
-![New thread with the Claude Code (Copilot ACP) provider selected and its model list open, showing Claude, Gemini and GPT models](docs/overview.png)
+![New thread with the Claude Code on GitHub Copilot (ACP) provider selected and its model list open, showing Claude, Gemini and GPT models](docs/overview.png)
 
 Settings: GitHub sign-in and copilot-api state first, then the model mapping.
 
-![Claude Copilot ACP provider settings with GitHub account, copilot-api status and model dropdowns](docs/settings.png)
+![Claude Code on GitHub Copilot (ACP) settings with GitHub account, copilot-api status and model dropdowns](docs/settings.png)
 
 The **Copilot usage** page: copilot-api's token usage dashboard inside bb.
 
@@ -55,7 +54,7 @@ The **Copilot usage** page: copilot-api's token usage dashboard inside bb.
 
 ## In bb
 
-- **Settings → Claude Copilot ACP provider**: owned by the plugin (not bb's
+- **Settings → Claude Code on GitHub Copilot (ACP)**: owned by the plugin (not bb's
   declarative form) so it can be ordered and use live data, grouped into
   two boxes like bb's own Claude Code provider screen: **GitHub Copilot**
   (device-code sign-in, account and copilot-api start / stop / restart, plus
@@ -78,7 +77,7 @@ The **Copilot usage** page: copilot-api's token usage dashboard inside bb.
 - **Copilot credits under the prompt**: the Copilot AI credits the thread's
   Claude Code session has used so far, as copilot-api recorded them (keyed by
   the session id, which the ACP adapter uses as Claude Code's session id),
-  next to bb's context-window control. Only on Claude Code (Copilot ACP)
+  next to bb's context-window control. Only on Claude Code on GitHub Copilot (ACP)
   threads. Click it for the breakdown: requests, tokens in and out, and credits per
   model. While a window shows it, the plugin checks the session's usage every
   5 seconds and updates the value when it changes; the window itself doesn't
@@ -109,11 +108,11 @@ The **Copilot usage** page: copilot-api's token usage dashboard inside bb.
    bb plugin install .
    ```
 
-   On load, the plugin registers the provider **Claude Code (Copilot ACP)**.
+   On load, the plugin registers the provider **Claude Code on GitHub Copilot (ACP)**.
    If that fails, bb shows the plugin as needing configuration, with the
    reason. Updating from 0.1.x: see [Updating from 0.1](#updating-from-01).
 
-2. Sign in to GitHub: Settings → Plugins → **Claude Copilot ACP provider** →
+2. Sign in to GitHub: Settings → Plugins → **Claude Code on GitHub Copilot (ACP)** →
    **Sign in with GitHub** (at the top), then enter the code on github.com. Or run
    `bb acp-claude-copilot login`. Check the setup with
    `bb acp-claude-copilot status`.
@@ -122,7 +121,7 @@ The **Copilot usage** page: copilot-api's token usage dashboard inside bb.
    version (`@agentclientprotocol/claude-agent-acp`, installed by
    `npm install`), so there is nothing to install.
 
-4. Pick **Claude Code (Copilot ACP)** in a new thread.
+4. Pick **Claude Code on GitHub Copilot (ACP)** in a new thread.
 
 ## copilot-api
 
@@ -130,13 +129,12 @@ The plugin runs its own copilot-api, pinned in `package.json`, with its own
 home (`~/.bb/plugins/acp-claude-copilot/host-data/copilot-api`), a random
 port and a generated gateway key. A machine-wide copilot-api, its
 `~/.local/share/copilot-api` and port 4141 are not used, and neither is the
-Claude Copilot provider plugin's copilot-api.
+Claude Code on GitHub Copilot plugin's copilot-api.
 
 When a thread starts, and again before each message, the proxy starts
 copilot-api if it isn't running. A lock file makes sure that threads starting
 at the same time start only one. copilot-api runs detached and serves all
-threads. The plugin stops it after 30 idle minutes: no Claude Code (Copilot
-ACP) thread running, no copilot-api start and no request recorded in its
+threads. The plugin stops it after 30 idle minutes: no Claude Code on GitHub Copilot (ACP) thread running, no copilot-api start and no request recorded in its
 usage database. The next message starts it again on the same port.
 
 The proxy only starts copilot-api after a GitHub sign-in. When copilot-api
@@ -202,7 +200,7 @@ and development; default: the bundled adapter, else `claude-agent-acp` on
 PATH), `CLAUDE_CODE_EXECUTABLE` (default `claude` on PATH),
 `CLAUDE_COPILOT_ACP_HIDE_OPTIONS` (default `agent`, comma-separated ACP config
 options to hide) and `CLAUDE_COPILOT_ASK_PLAN_APPROVAL` (see below). The
-launcher also sets what the Claude Copilot provider plugin sets for Claude
+launcher also sets what the Claude Code on GitHub Copilot plugin sets for Claude
 Code on Copilot: `CLAUDE_CODE_AUTO_MODE_SERVER=0`,
 `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1`, the `DISABLE_*` flags,
 `CLAUDE_CODE_ATTRIBUTION_HEADER=0` and `CLAUDE_COPILOT_SESSION=1`. Each launch

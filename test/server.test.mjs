@@ -11,7 +11,7 @@ import { closeUsageDb } from "../usage.ts";
 const OTHER = { id: "gh-copilot", displayName: "GitHub Copilot", command: "copilot", args: ["--acp"] };
 const OLD_ENTRY = {
   id: "claude-copilot",
-  displayName: "Claude Code (Copilot ACP)",
+  displayName: "Claude Code on GitHub Copilot (ACP)",
   command: "/old/bin/claude-copilot-acp",
   args: [],
   env: { CLAUDE_COPILOT_DATA_DIR: "/old/host-data", ANTHROPIC_MODEL: "claude-opus-5-5", CLAUDE_COPILOT_ASK_PLAN_APPROVAL: "0" },

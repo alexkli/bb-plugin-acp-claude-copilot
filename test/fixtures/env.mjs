@@ -1,6 +1,6 @@
 // The environment for a launcher or proxy under test: the developer's own
 // Claude Code, Copilot, AWS and bb variables removed (a test run inside a
-// Claude Code (Copilot ACP) thread inherits CLAUDE_MODEL_CONFIG, ANTHROPIC_*
+// Claude Code on GitHub Copilot (ACP) thread inherits CLAUDE_MODEL_CONFIG, ANTHROPIC_*
 // and CLAUDE_COPILOT_*), HOME and XDG_STATE_HOME in a temp folder.
 import { dirname, join } from "node:path";
 
