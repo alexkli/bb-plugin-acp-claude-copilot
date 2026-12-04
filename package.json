@@ -1,7 +1,7 @@
 {
   "name": "bb-plugin-acp-claude-copilot",
-  "version": "1.1.5",
-  "description": "Run Claude Code over ACP on your GitHub Copilot subscription, set up from the plugin settings with a GitHub sign-in. Copilot's GPT, Gemini and Grok models sit next to Claude in the model picker. Forks and side chats work. In Accept Edits, Bash runs in Claude Code's sandbox, as with bb's own Claude Code provider, and /compact works. In plan mode Claude waits for your go-ahead, even in Full Access. Each thread's Copilot credits show above the prompt, a usage page has the token dashboard, and your premium-request quota shows in the provider usage panel. Requires Node.js, Claude Code and a GitHub Copilot subscription.",
+  "version": "1.1.6",
+  "description": "Experimental. Run Claude Code over ACP on your GitHub Copilot subscription, set up from the plugin settings with a GitHub sign-in. Copilot's GPT, Gemini and Grok models sit next to Claude in the model picker. Forks and side chats work. In Accept Edits, Bash runs in Claude Code's sandbox, as with bb's own Claude Code provider, and /compact works. In plan mode Claude waits for your go-ahead, even in Full Access. Each thread's Copilot credits show above the prompt, a usage page has the token dashboard, and your premium-request quota shows in the provider usage panel. Requires Node.js, Claude Code and a GitHub Copilot subscription.",
   "keywords": [
     "bb-plugin",
     "claude-code",
@@ -27,7 +27,7 @@
   },
   "bb": {
     "name": "Claude Code on GitHub Copilot (ACP)",
-    "description": "Run Claude Code over ACP on your GitHub Copilot subscription, set up from the plugin settings with a GitHub sign-in. Copilot's GPT, Gemini and Grok models sit next to Claude in the model picker. Forks and side chats work. In Accept Edits, Bash runs in Claude Code's sandbox, as with bb's own Claude Code provider, and /compact works. In plan mode Claude waits for your go-ahead, even in Full Access. Each thread's Copilot credits show above the prompt, a usage page has the token dashboard, and your premium-request quota shows in the provider usage panel. Requires Node.js, Claude Code and a GitHub Copilot subscription.",
+    "description": "Experimental. Run Claude Code over ACP on your GitHub Copilot subscription, set up from the plugin settings with a GitHub sign-in. Copilot's GPT, Gemini and Grok models sit next to Claude in the model picker. Forks and side chats work. In Accept Edits, Bash runs in Claude Code's sandbox, as with bb's own Claude Code provider, and /compact works. In plan mode Claude waits for your go-ahead, even in Full Access. Each thread's Copilot credits show above the prompt, a usage page has the token dashboard, and your premium-request quota shows in the provider usage panel. Requires Node.js, Claude Code and a GitHub Copilot subscription.",
     "branding": {
       "icon": "./assets/logo.svg"
     },

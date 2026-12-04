@@ -1,3 +1,5 @@
+> **Experimental.** This ACP variant is a work in progress and may change or break between releases. For everyday use, see [Claude Code on GitHub Copilot](https://github.com/alexkli/bb-plugin-claude-copilot).
+
 ## What you get
 
 - **Claude Code on GitHub Copilot (ACP)** as a provider in the model picker. Threads run Claude Code through the ACP adapter on your GitHub Copilot subscription instead of an Anthropic login. Forks and side chats work.

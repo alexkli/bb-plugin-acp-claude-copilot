@@ -1,5 +1,7 @@
 # bb-plugin-acp-claude-copilot
 
+> **Experimental.** This ACP variant is a work in progress and may change or break between releases. For everyday use, see [Claude Code on GitHub Copilot](https://github.com/alexkli/bb-plugin-claude-copilot).
+
 Claude Code on your **GitHub Copilot** subscription as an ACP agent in
 [bb](https://getbb.app), shown as **Claude Code on GitHub Copilot (ACP)** in the provider
 picker. Claude Code runs through its own copy of
