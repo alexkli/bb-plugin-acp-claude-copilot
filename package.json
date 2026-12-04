@@ -1,6 +1,6 @@
 {
   "name": "bb-plugin-acp-claude-copilot",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Run threads with the Claude Code harness over ACP on your GitHub Copilot subscription, including any model Copilot offers.",
   "keywords": [
     "bb-plugin",
@@ -31,6 +31,14 @@
     "server": "./server.ts",
     "app": "./app.tsx",
     "host": "./host.ts"
+  },
+  "bbMarketplace": {
+    "category": "agents-and-providers",
+    "screenshots": [
+      "./docs/overview.png",
+      "./docs/settings.png",
+      "./docs/usage.png"
+    ]
   },
   "dependencies": {
     "@agentclientprotocol/claude-agent-acp": "0.107.3",
